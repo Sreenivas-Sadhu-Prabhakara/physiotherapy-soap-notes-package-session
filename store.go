@@ -45,8 +45,8 @@ func OpenStore(path string) (*Store, error) {
 	if err := json.Unmarshal(raw, loaded); err != nil {
 		return nil, fmt.Errorf("the data file %s is damaged or cut off (%v): put your backup copy in its place", absolute, err)
 	}
-	if loaded.Entries == nil {
-		loaded.Entries = []physio.Entry{}
+	if loaded.Entries == nil { // the tool always writes "entries": [], so a missing list is a lost record
+		return nil, fmt.Errorf("the data file %s has no list of entries: put your backup copy in its place", absolute)
 	}
 	if err := loaded.Check(); err != nil {
 		return nil, fmt.Errorf("the data file %s does not hold up: %w; put your backup copy in its place", absolute, err)

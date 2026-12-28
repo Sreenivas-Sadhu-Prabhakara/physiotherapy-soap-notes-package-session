@@ -171,6 +171,9 @@ func TestStoreSurvivesRestartAndRefusesDamage(t *testing.T) {
 		"cut off":    string(raw[:len(raw)/2]),
 		"not ours":   `{"format":"something-else","settings":{"currency":"INR"},"entries":[]}`,
 		"renumbered": strings.Replace(string(raw), `"id": 1`, `"id": 7`, 1),
+		// The tool always writes "entries": [], so a file without the list has lost the record.
+		"null entries": `{"format":"physio-log-v1","settings":{"currency":"INR","lowSessions":2,"expiryWarnDays":14},"entries":null}`,
+		"no entries":   `{"format":"physio-log-v1","settings":{"currency":"INR","lowSessions":2,"expiryWarnDays":14}}`,
 	} {
 		bad := filepath.Join(dir, strings.ReplaceAll(name, " ", "-")+".json")
 		_ = os.WriteFile(bad, []byte(content), 0o600)
@@ -192,4 +195,37 @@ func TestFailedSaveLeavesMemoryUnchanged(t *testing.T) {
 			t.Fatal("memory changed although the file was not saved")
 		}
 	})
+}
+
+// A page open in another tab can send a plain cross-site form post to the
+// loopback address. It must not be able to void a visit: a void cannot be undone.
+func TestCrossSiteWriteRefused(t *testing.T) {
+	s, _ := newTestServer(t)
+	seed(t, s)
+	mustOK(t, s, "POST", "/api/entry", `{"entry":{"kind":"visit","visit":{"patientId":2,"therapistId":1,"date":"2026-12-20","payAs":"no-charge","note":{}}}}`)
+	for _, method := range []string{"POST", "PUT"} {
+		path := map[string]string{"POST": "/api/entry", "PUT": "/api/settings"}[method]
+		body := map[string]string{"POST": `{"entry":{"kind":"void","void":{"target":3,"reason":"drive-by"}}}`, "PUT": `{"clinic":"x","currency":"PHP","lowSessions":0,"expiryWarnDays":0}`}[method]
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		req.Header.Set("Origin", "http://evil.example")
+		req.Header.Set("Content-Type", "text/plain")
+		rec := httptest.NewRecorder()
+		s.ServeHTTP(rec, req)
+		if rec.Code != http.StatusForbidden {
+			t.Fatalf("a cross-site %s got %d: %s", method, rec.Code, rec.Body.String())
+		}
+	}
+	s.store.Read(func(l *physio.Log) {
+		if len(l.Entries) != 3 || l.Settings.Currency != "INR" {
+			t.Fatalf("a cross-site write changed the record: %d entries, currency %s", len(l.Entries), l.Settings.Currency)
+		}
+	})
+	// The tool's own page still writes: same origin as the address it is served on.
+	req := httptest.NewRequest("POST", "/api/entry", strings.NewReader(`{"entry":{"kind":"void","void":{"target":3,"reason":"typed in error"}}}`))
+	req.Header.Set("Origin", "http://"+req.Host)
+	rec := httptest.NewRecorder()
+	s.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("a same-origin write got %d: %s", rec.Code, rec.Body.String())
+	}
 }
