@@ -35,9 +35,10 @@ button.linkish { font: inherit; background: none; border: none; padding: 4px 0; 
 /* chips */
 .chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: .72rem;
   padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
-.chip.red { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
-.chip.amber { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
-.chip.green { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+/* Small status text is mixed toward the ink colour so it clears AA contrast in both themes. */
+.chip.red { color: color-mix(in srgb, var(--bad) 80%, var(--ink)); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.chip.amber { color: color-mix(in srgb, var(--warn) 72%, var(--ink)); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.chip.green { color: color-mix(in srgb, var(--ok) 80%, var(--ink)); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
 
 /* alerts */
 .basebox { border: 1px solid var(--line); border-top: 3px solid var(--tool); border-radius: var(--radius);
@@ -63,7 +64,7 @@ button.linkish { font: inherit; background: none; border: none; padding: 4px 0; 
 .okline { color: var(--ok); font-weight: 600; font-size: .9rem; }
 .pkgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 12px; }
 .pkgs > * { min-width: 0; }
-.voided { opacity: .7; border-style: dashed; }
+.voided { border-style: dashed; background: var(--surface-2); }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px 14px; margin: 10px 0 0; }
 .facts dt { font-size: .7rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
 .facts dd { margin: 1px 0 0; font-size: .88rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -71,7 +72,7 @@ button.linkish { font: inherit; background: none; border: none; padding: 4px 0; 
 .soap div { display: grid; grid-template-columns: 22px 1fr; gap: 8px; }
 .soap dt { font-family: var(--mono); font-weight: 700; color: var(--tool-text); }
 .soap dd { margin: 0; font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
-.soap dd.missing { color: var(--warn); font-style: italic; }
+.soap dd.missing { color: color-mix(in srgb, var(--warn) 72%, var(--ink)); font-style: italic; }
 details.history { margin: 10px 0 0; font-size: .88rem; }
 details.history summary { cursor: pointer; color: var(--ink-2); font-weight: 600; }
 .trend .readings { margin: 6px 0 2px; font-family: var(--mono); font-size: .85rem; overflow-wrap: anywhere; }
