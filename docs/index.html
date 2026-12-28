@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Physiotherapy SOAP Notes &amp; Package-Session Tracker · Open MSME</title>
+<meta name="description" content="A free, offline tool for physiotherapy clinics: SOAP notes and outcome measures per visit, a package wallet that takes a session off on attendance and flags exhausted, lapsing and unpaid visits, home-exercise plans to share, and therapist utilisation.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Physio Sessions <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Health · physiotherapy, rehab, chiropractic · India and the Philippines</p>
+    <h1>Physiotherapy SOAP notes and package-session tracker</h1>
+    <p class="lede">Clinics sell packages of ten or twelve sessions and then lose count. A session that is never taken off is revenue given away. A renewal that is never asked for is a patient who drifts off halfway through rehab. This keeps the clinical note and the package count in one record, so attending a session is what uses one up.</p>
+    <div class="who">
+      <span class="pill">Physiotherapy, rehab and chiropractic clinics</span>
+      <span class="pill">One binary, runs on your own machine</span>
+      <span class="pill">No network access of any kind</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>SOAP note per visit</h3><p>Subjective, Objective, Assessment, Plan. An empty section is saved but counted as incomplete. A note is changed only by an amendment with a reason; the original stays visible.</p></div>
+      <div class="feat"><h3>Package wallet</h3><p>A visit paid "from a package" takes a session from the package that covers its date and lapses first. A visit no package covers is shown as <em>not covered</em>, never quietly taken from a lapsed one.</p></div>
+      <div class="feat"><h3>Renewals board</h3><p>Who has run out, whose package lapses soon, who let sessions lapse unused, and which visits nobody paid for. It always says how many patients and packages it checked.</p></div>
+      <div class="feat"><h3>Assessment and progress</h3><p>Range of motion, MRC muscle grade, 0–10 pain and any named outcome score. First reading against latest, read the right way round for each measure, left and right never mixed.</p></div>
+      <div class="feat"><h3>Home-exercise plans</h3><p>Sets, reps, hold and times a day, written as a message. A WhatsApp link opens your own WhatsApp with the text filled in. Nothing is sent by the tool, and a plan stays "prepared" until you mark it given.</p></div>
+      <div class="feat"><h3>Therapist utilisation</h3><p>Sessions given against sessions available, with the capacity in force on each day, plus incomplete notes per therapist.</p></div>
+    </div>
+
+    <h2>Worked example (made up)</h2>
+    <p>Every name and number here is invented to show the arithmetic. The tool itself starts empty.</p>
+    <p>A patient buys <strong>10 sessions for ₹12,000.00</strong>, usable from 1 December 2026 to 10 January 2027. She attends 8 times in December with therapist A, whose capacity is 30 sessions a week. The clinic warns at 2 sessions left and 14 days before a package lapses.</p>
+    <ul>
+      <li>Sessions left: 10 − 8 = <strong>2</strong>. That is at the warning, so the package is flagged "few sessions left".</li>
+      <li>On 28 December the package lapses in 13 days, inside 14, so it is also flagged "lapses soon".</li>
+      <li>Unused value, pro rata: ₹12,000.00 × 2 ÷ 10 = <strong>₹2,400.00</strong>.</li>
+      <li>Utilisation, 1–28 December: 30 a week × 28 days ÷ 7 = 120 slots; 8 ÷ 120 = <strong>6.7%</strong>.</li>
+      <li>Pain on stairs 7 on 1 December, 3 on 17 December: −4 points, <strong>better</strong>, because lower pain is better. Right-knee flexion 95° to 120°: +25 degrees, better. Typing "Knee flexion" one day and "knee-flexion" the next still counts as one measure.</li>
+      <li>The 17 December visit is voided because the patient did not attend. It stays in the record, marked, and the package goes back to 3 left (₹3,600.00).</li>
+    </ul>
+
+    <h2>How it decides which package a visit uses</h2>
+    <p>Visits are taken in the order they happened, by visit date, not the order they were typed. A visit typed in late gives the same totals as one typed on the day. Each visit draws on a package whose first usable day and end date cover the visit's date and which still has sessions. Among those it takes the one that lapses first, and a package with no end date goes last. If none qualifies, the visit is <em>not covered</em> and goes to the top of the renewals board. Before a void is saved, the tool lists every other visit whose package would change because of it.</p>
+
+    <h2>The named things it uses</h2>
+    <ul>
+      <li><strong>MRC muscle power scale</strong>, grades 0 to 5 (Medical Research Council). Some clinics add + and −; the tool accepts them, puts them in order (4− &lt; 4 &lt; 4+), and reports a change in steps, because a grade is a ranking, not a quantity.</li>
+      <li><strong>Numeric pain rating scale</strong>, 0 to 10, where a higher number is more pain.</li>
+      <li><strong>WhatsApp click to chat</strong>: <code>https://wa.me/&lt;number&gt;?text=…</code>, with the full international number and no plus sign or leading zero. A number without a country code is refused.</li>
+    </ul>
+    <p>The tool holds no normal ranges of motion and no thresholds for a clinically important change. Those depend on the patient and the study, and it reports the arithmetic only. The warnings for few sessions and lapsing packages are the clinic's own settings, not a rule from any authority.</p>
+
+    <h2>Install and run</h2>
+    <ol class="steps">
+      <li>Install Go 1.25 or newer.</li>
+      <li>Build it: <code>go build -o physio .</code> in the downloaded folder.</li>
+      <li>Run it: <code>./physio -addr 127.0.0.1:8080 -data ./clinic-data.json</code>, then open the address it prints.</li>
+      <li>Back up by copying the data file. It holds patients' health information; keep it on a machine and in an account only clinic staff can open.</li>
+    </ol>
+<pre tabindex="0"><code>go build -o physio .
+./physio -addr 127.0.0.1:8080 -data ./clinic-data.json</code></pre>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It sends nothing: no SMS, no WhatsApp, no email. It prepares the text and a link for you to send yourself.</li>
+      <li>It is not a billing or invoicing system and issues no receipts or tax invoices.</li>
+      <li>It does not sync between computers. One data file, on one machine.</li>
+      <li>It does not make a clinic compliant with any health-records or data-privacy law. Patient health information is sensitive personal information under the Philippine Data Privacy Act of 2012 (Republic Act No. 10173) and personal data under India's Digital Personal Data Protection Act, 2023. What those laws ask of your clinic is for you to check.</li>
+      <li>It does not judge whether a change in a measure is clinically meaningful.</li>
+    </ul>
+
+    <p class="note">Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>, free and open-source software for small businesses in India and the Philippines. MIT licensed.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts.</span>
+  </div>
+</footer>
+<script src="assets/ui.js"></script>
+</body>
+</html>

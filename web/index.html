@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Physiotherapy SOAP Notes &amp; Package-Session Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Physio Sessions <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where the clinic record is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Health · physiotherapy, rehab, chiropractic · India and the Philippines</p>
+    <h1>SOAP notes, outcome measures and package sessions in one record</h1>
+    <p class="lede">Record each visit with its SOAP note, and the session comes off the patient's package by itself. See who has run out, whose package is about to lapse, which visits no package paid for, how each patient's pain, range and strength have moved, and how busy each therapist was.</p>
+    <div class="who">
+      <span class="pill">Physiotherapy, rehab and chiropractic clinics</span>
+      <span class="pill">Append-only record: corrections are new entries</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="alerts" aria-pressed="true">Renewals &amp; alerts</button>
+    <button type="button" data-tab="patients" aria-pressed="false">Patients</button>
+    <button type="button" data-tab="visit" aria-pressed="false">Record a visit</button>
+    <button type="button" data-tab="assess" aria-pressed="false">Assessment</button>
+    <button type="button" data-tab="package" aria-pressed="false">Sell a package</button>
+    <button type="button" data-tab="hep" aria-pressed="false">Home exercises</button>
+    <button type="button" data-tab="team" aria-pressed="false">Therapists &amp; utilisation</button>
+    <button type="button" data-tab="data" aria-pressed="false">Settings &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── alerts ───────── -->
+  <section class="card panel" id="panel-alerts">
+    <h2>Who needs to renew, and which visits nobody paid for</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="alerts-asof">As of <span class="hint">today, or a date to look ahead or back</span></label>
+        <input type="date" id="alerts-asof">
+      </div>
+    </div>
+    <div id="alerts-base" class="basebox"></div>
+    <div id="alerts-rows"></div>
+    <h3 class="sub">Patients with no package on record</h3>
+    <p class="hint">Not an alert: some patients pay per visit. Listed so that "nothing to renew" is never mistaken for "everyone is covered".</p>
+    <div id="alerts-nopkg"></div>
+    <p class="note">The warnings for few sessions left and a package about to lapse are this clinic's own settings (under Settings &amp; data), not a rule from any authority. A visit marked "from a package" draws on a package only if the package covers the visit's date; if none does, it is shown here as not covered, never taken from a lapsed or future package.</p>
+  </section>
+
+  <!-- ───────── patients ───────── -->
+  <section class="card panel" id="panel-patients" hidden>
+    <h2>Patients</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="rec-patient">Open a record</label>
+        <select id="rec-patient"></select>
+      </div>
+      <div class="field">
+        <label for="patient-search">Find by name, file number or phone</label>
+        <input type="text" id="patient-search" autocomplete="off" placeholder="Type part of a name">
+      </div>
+    </div>
+    <ul class="plist" id="patient-matches"></ul>
+
+    <div id="record" hidden>
+      <div class="rechead">
+        <div>
+          <h3 id="rec-name"></h3>
+          <p class="hint" id="rec-meta"></p>
+        </div>
+        <div class="btnrow tight">
+          <button class="btn ghost" type="button" id="rec-edit">Update details</button>
+          <button class="btn ghost" type="button" id="rec-print">Print the record</button>
+        </div>
+      </div>
+      <div id="rec-wallet"></div>
+      <h3 class="sub">Progress since the first reading</h3>
+      <div id="rec-progress"></div>
+      <h3 class="sub">Visits and SOAP notes, newest first</h3>
+      <div id="rec-visits"></div>
+      <h3 class="sub">Home-exercise plans</h3>
+      <div id="rec-plans"></div>
+      <h3 class="sub">Assessments</h3>
+      <div id="rec-assessments"></div>
+      <h3 class="sub">Changes to the patient's details</h3>
+      <div id="rec-versions"></div>
+    </div>
+
+    <h3 class="sub" id="pform-title">Add a patient</h3>
+    <form id="patient-form" autocomplete="off">
+      <input type="hidden" id="pf-of" value="0">
+      <div class="row2">
+        <div class="field">
+          <label for="pf-name">Name</label>
+          <input type="text" id="pf-name" required>
+        </div>
+        <div class="field">
+          <label for="pf-file">File number <span class="hint">optional, your own</span></label>
+          <input type="text" id="pf-file">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="pf-phone">Mobile with country code <span class="hint">91… or 63…, for WhatsApp</span></label>
+          <input type="tel" id="pf-phone" placeholder="91 98450 12345">
+        </div>
+        <div class="field">
+          <label for="pf-condition">Condition or referral <span class="hint">optional</span></label>
+          <input type="text" id="pf-condition">
+        </div>
+      </div>
+      <div class="toggles">
+        <label for="pf-dup"><input type="checkbox" id="pf-dup"> This is a different patient from one with the same name, phone or file number</label>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="pf-submit">Add this patient</button>
+        <button class="btn ghost" type="button" id="pf-cancel">Clear</button>
+      </div>
+      <p class="hint">Details are never overwritten: an update is kept as a new version and the old one stays in the record.</p>
+    </form>
+  </section>
+
+  <!-- ───────── visit ───────── -->
+  <section class="card panel" id="panel-visit" hidden>
+    <h2>Record a visit and its SOAP note</h2>
+    <form id="visit-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="v-patient">Patient</label>
+          <select id="v-patient" required></select>
+        </div>
+        <div class="field">
+          <label for="v-therapist">Therapist</label>
+          <select id="v-therapist" required></select>
+        </div>
+      </div>
+      <div id="v-context"></div>
+      <div class="row2">
+        <div class="field">
+          <label for="v-date">Date of the visit <span class="hint">set to today when you open this form</span></label>
+          <input type="date" id="v-date" required>
+        </div>
+        <div class="field">
+          <label for="v-pay">Paid for</label>
+          <select id="v-pay">
+            <option value="package">From the patient's package</option>
+            <option value="separate">Paid separately for this visit</option>
+            <option value="no-charge">No charge</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" id="v-amount-field" hidden>
+        <label for="v-amount">Amount paid <span class="hint" id="v-currency"></span></label>
+        <input type="text" id="v-amount" inputmode="decimal" placeholder="800">
+      </div>
+      <div class="field">
+        <label for="v-s">S · Subjective <span class="hint">what the patient reports</span></label>
+        <textarea id="v-s" rows="2"></textarea>
+      </div>
+      <div class="field">
+        <label for="v-o">O · Objective <span class="hint">what you observed and measured</span></label>
+        <textarea id="v-o" rows="2"></textarea>
+      </div>
+      <div class="field">
+        <label for="v-a">A · Assessment <span class="hint">your clinical reading</span></label>
+        <textarea id="v-a" rows="2"></textarea>
+      </div>
+      <div class="field">
+        <label for="v-p">P · Plan <span class="hint">treatment given and next steps</span></label>
+        <textarea id="v-p" rows="2"></textarea>
+      </div>
+      <div class="toggles">
+        <label for="v-second"><input type="checkbox" id="v-second"> A second session for this patient on the same day</label>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save the visit</button>
+      </div>
+      <p class="hint">A note with an empty section is saved but counted as incomplete in the therapist view. Once saved, a note is changed only by an amendment with a reason, and the original stays visible.</p>
+    </form>
+    <div id="v-result"></div>
+  </section>
+
+  <!-- ───────── assessment ───────── -->
+  <section class="card panel" id="panel-assess" hidden>
+    <h2>Assessment: range of motion, muscle strength, pain and outcome scores</h2>
+    <form id="assess-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="a-patient">Patient</label>
+          <select id="a-patient" required></select>
+        </div>
+        <div class="field">
+          <label for="a-therapist">Therapist</label>
+          <select id="a-therapist" required></select>
+        </div>
+        <div class="field">
+          <label for="a-date">Date</label>
+          <input type="date" id="a-date" required>
+        </div>
+      </div>
+      <div id="a-rows"></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="a-add">Add a measurement</button>
+        <button class="btn primary" type="submit">Save the assessment</button>
+      </div>
+    </form>
+    <div class="note">
+      <p><strong>How each kind is read.</strong> Range of motion in degrees, higher is better (−90 to 360; a negative value is a lag). Manual muscle test on the MRC 0–5 grade, with + and − if your clinic uses them, higher is better; a change is reported in steps, because the grade is a ranking, not a quantity. Pain on the 0–10 numeric rating scale, lower is better. Any other outcome score: you name it and say which way is better, and that choice is saved with each reading.</p>
+      <p>The same measure on the left and right is never compared across sides. Names are matched with case, spaces and punctuation removed, so "Knee flexion" and "knee-flexion" are one measure. The tool reports the arithmetic change only. It holds no normal ranges and no thresholds for a clinically important change: that judgement is yours.</p>
+    </div>
+  </section>
+
+  <!-- ───────── package ───────── -->
+  <section class="card panel" id="panel-package" hidden>
+    <h2>Sell a package of sessions</h2>
+    <form id="package-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="k-patient">Patient</label>
+          <select id="k-patient" required></select>
+        </div>
+        <div class="field">
+          <label for="k-name">Package name</label>
+          <input type="text" id="k-name" required placeholder="Knee rehab, 10 sessions">
+        </div>
+      </div>
+      <div id="k-context"></div>
+      <div class="row3">
+        <div class="field">
+          <label for="k-sessions">Sessions</label>
+          <input type="number" id="k-sessions" min="1" max="500" step="1" required>
+        </div>
+        <div class="field">
+          <label for="k-price">Price <span class="hint" id="k-currency"></span></label>
+          <input type="text" id="k-price" inputmode="decimal" required placeholder="0.00">
+        </div>
+        <div class="field">
+          <label for="k-starts">First usable day</label>
+          <input type="date" id="k-starts" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="k-until">Valid until <span class="hint">leave empty if it never lapses</span></label>
+        <input type="date" id="k-until">
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Record the sale</button>
+      </div>
+      <p class="hint">Typed the wrong number of sessions? Void the package from the patient's record and record it again: the tool shows which visits move before you confirm.</p>
+    </form>
+  </section>
+
+  <!-- ───────── hep ───────── -->
+  <section class="card panel" id="panel-hep" hidden>
+    <h2>Home-exercise plan</h2>
+    <form id="hep-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="h-patient">Patient</label>
+          <select id="h-patient" required></select>
+        </div>
+        <div class="field">
+          <label for="h-therapist">Therapist</label>
+          <select id="h-therapist" required></select>
+        </div>
+        <div class="field">
+          <label for="h-date">Date</label>
+          <input type="date" id="h-date" required>
+        </div>
+      </div>
+      <div id="h-rows"></div>
+      <div class="field">
+        <label for="h-advice">General advice <span class="hint">optional</span></label>
+        <textarea id="h-advice" rows="2"></textarea>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="h-add">Add an exercise</button>
+        <button class="btn primary" type="submit">Save the plan</button>
+      </div>
+      <p class="hint">Saving prepares the message; it sends nothing. The patient's record then offers a WhatsApp link that opens your own WhatsApp with the text filled in, a copy of the text, and a printed sheet. The plan shows as prepared until you mark it sent yourself. A newer plan for the same patient supersedes the older one.</p>
+    </form>
+  </section>
+
+  <!-- ───────── team ───────── -->
+  <section class="card panel" id="panel-team" hidden>
+    <h2>Therapists and how busy they were</h2>
+    <div class="row3">
+      <div class="field">
+        <label for="u-from">From</label>
+        <input type="date" id="u-from">
+      </div>
+      <div class="field">
+        <label for="u-to">To</label>
+        <input type="date" id="u-to">
+      </div>
+      <div class="field fieldbtn">
+        <button class="btn primary" type="button" id="u-run">Work it out</button>
+      </div>
+    </div>
+    <div id="util"></div>
+    <p class="note">Utilisation is sessions given divided by sessions available. Sessions available are worked out day by day from the sessions-per-week in force on each day, so a change of capacity counts only from its own date. Voided visits are not counted. A note is incomplete when any of its four sections is empty.</p>
+
+    <h3 class="sub">Add a therapist, or change one's capacity</h3>
+    <form id="therapist-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="t-of">Therapist</label>
+          <select id="t-of"></select>
+        </div>
+        <div class="field">
+          <label for="t-name">Name</label>
+          <input type="text" id="t-name" required>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="t-slots">Sessions available a week</label>
+          <input type="number" id="t-slots" min="0" max="200" step="1" required>
+        </div>
+        <div class="field">
+          <label for="t-from">From</label>
+          <input type="date" id="t-from" required>
+        </div>
+      </div>
+      <div class="toggles">
+        <label for="t-dup"><input type="checkbox" id="t-dup"> This is a different person from a therapist with the same name</label>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── data ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Settings and data</h2>
+    <form id="settings-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="s-clinic">Clinic name <span class="hint">used at the top of exercise plans</span></label>
+          <input type="text" id="s-clinic">
+        </div>
+        <div class="field">
+          <label for="s-currency">Currency for new sales</label>
+          <select id="s-currency">
+            <option value="INR">INR, Indian rupee</option>
+            <option value="PHP">PHP, Philippine peso</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="s-low">Warn when sessions left are at or below</label>
+          <input type="number" id="s-low" min="0" max="100" step="1">
+        </div>
+        <div class="field">
+          <label for="s-warn">Warn this many days before a package lapses</label>
+          <input type="number" id="s-warn" min="0" max="365" step="1">
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save settings</button>
+      </div>
+      <p class="hint">The warnings are your clinic's own convention. The currency is copied into each sale and visit when it is recorded, so changing it does not re-price anything already sold.</p>
+    </form>
+
+    <h3 class="sub">Where the record lives</h3>
+    <p class="hint">Everything is in one JSON file on this machine, readable only by the computer account that runs the tool. It holds patients' health information: anyone who can open that account, or a copy of the file, can read it. Back it up by copying the file, or download a copy here.</p>
+    <pre tabindex="0" id="data-file-full"></pre>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/backup.json">Download a backup copy</a>
+    </div>
+
+    <h3 class="sub">Related Open MSME tools</h3>
+    <p class="hint">Plain text, to copy into your browser. This tool makes no outbound request.</p>
+    <pre tabindex="0">Clinic token and queue board
+  https://sreenivas-sadhu-prabhakara.github.io/clinic-token-queue-board/
+ABHA-linked solo clinic EMR
+  https://sreenivas-sadhu-prabhakara.github.io/abha-linked-solo-clinic-emr/
+Chronic refill reminder
+  https://sreenivas-sadhu-prabhakara.github.io/chronic-refill-reminder/</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. The record stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

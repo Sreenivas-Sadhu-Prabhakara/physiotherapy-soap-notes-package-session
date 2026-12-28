@@ -1,0 +1,13 @@
+# the built binary
+/physiotherapy-soap-notes-package-session
+/physiotherapy-soap-notes-package-session.exe
+
+# patient records: never commit them
+*-data.json
+*-data.json.tmp-*
+
+.tmp/
+.DS_Store
+*.swp
+.idea/
+.vscode/
